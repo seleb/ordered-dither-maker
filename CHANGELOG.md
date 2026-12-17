@@ -1,3 +1,11 @@
+# [1.15.0](https://github.com/seleb/ordered-dither-maker/compare/v1.14.0...v1.15.0) (2026-12-17)
+
+
+### Features
+
+* dither grid output starts smaller than preview ([a1f8047](https://github.com/seleb/ordered-dither-maker/commit/a1f80472b3606b7bbf33b97ece97404e51083609))
+* replace flickr sample images with unsplash sample images ([c0de69c](https://github.com/seleb/ordered-dither-maker/commit/c0de69cb9cf9cd0d3b9bc2da00db057521cabb73))
+
 # [1.14.0](https://github.com/seleb/ordered-dither-maker/compare/v1.13.3...v1.14.0) (2024-08-25)
 
 
