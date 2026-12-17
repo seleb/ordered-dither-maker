@@ -1,3 +1,10 @@
+## [1.15.1](https://github.com/seleb/ordered-dither-maker/compare/v1.15.0...v1.15.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* update browserslist ([121125d](https://github.com/seleb/ordered-dither-maker/commit/121125dd3f0e0209d01d4cbc4f185a2a0d607e8d))
+
 # [1.15.0](https://github.com/seleb/ordered-dither-maker/compare/v1.14.0...v1.15.0) (2026-12-17)
 
 
