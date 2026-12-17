@@ -299,7 +299,7 @@ function App() {
 		renderOutput();
 	}, [brightness]);
 
-	const [size, setSize] = useState(0.5);
+	const [size, setSize] = useState(0.25);
 	const startResize = useCallback<NonNullable<JSXInternal.DOMAttributes<HTMLHRElement>['onPointerDown']>>(event => {
 		const container = event.currentTarget.parentElement;
 		function onMove(e: MouseEvent) {
