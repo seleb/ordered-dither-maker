@@ -8,7 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useState 
 import { JSXInternal } from 'preact/src/jsx';
 import pkg from '../../package.json';
 import { fragment } from './fragment';
-import { getSampleImage } from './getSampleImage';
+import { getSampleImage, triggerDownload } from './getSampleImage';
 import Gl, { Shader, Texture } from './gl';
 import { Grid } from './Grid';
 import sampleImage from './img/506px-1665_Girl_with_a_Pearl_Earring.jpg';
@@ -71,15 +71,18 @@ function saveOutput() {
 	outputCanvas.toBlob(saveAs);
 }
 
-function savePreview() {
-	renderOutput();
-	previewCanvas.toBlob(saveAs);
-}
-
 function App() {
 	const [srcInput, setSrcInput] = useState(bayer4);
 	const [srcPreview, setSrcPreview] = useState(sampleImage);
-	const [urlPreview, setUrlPreview] = useState(sampleImage);
+	const [imagePreview, setImagePreview] = useState({
+		id: '',
+		alt: 'Girl with a Pearl Earring',
+		author: '',
+		urlAuthor: '',
+		urlSrc: sampleImage,
+		urlPreview: sampleImage,
+		urlSite: '',
+	});
 	const [loading, setLoading] = useState(false);
 	const [layers, setLayers] = useState(4);
 	const [width, setWidth] = useState(4);
@@ -127,11 +130,17 @@ function App() {
 		reader.readAsDataURL(event.currentTarget.files[0]);
 	}, []);
 
+	const savePreview = useCallback(() => {
+		renderOutput();
+		previewCanvas.toBlob(saveAs);
+		if (imagePreview?.id) triggerDownload(imagePreview.id);
+	}, [imagePreview]);
+
 	const onPreviewChange = useCallback<NonNullable<JSXInternal.DOMAttributes<HTMLInputElement>['onChange']>>(event => {
 		if (!event.currentTarget?.files?.[0]) return;
 		setLoading(true);
 		setSrcPreview('');
-		setUrlPreview('');
+		setImagePreview(null);
 		const reader = new FileReader();
 		reader.onload = function () {
 			setSrcPreview(reader.result?.toString() ?? '');
@@ -144,14 +153,14 @@ function App() {
 
 	const getRandomPreview = useCallback(async () => {
 		setSrcPreview('');
-		setUrlPreview('');
+		setImagePreview(null);
 		setLoading(true);
 		try {
 			const image = await getSampleImage(previewCanvas.parentElement?.clientWidth ?? 0);
-			setSrcPreview(image.urlSrc);
+			setSrcPreview(`${image.urlSrc}?q=75&w=${previewCanvas.parentElement?.clientWidth ?? 720}&h=${previewCanvas.parentElement?.clientHeight ?? 720}`);
 			setBrightness(1);
 			setContrast(2);
-			setUrlPreview(image.urlPreview);
+			setImagePreview(image);
 		} catch (e) {
 			console.error(e);
 			window.alert('Failed to load random image; see console for details');
@@ -466,7 +475,8 @@ function App() {
 							<button type="button" title="save current preview image with dither applied" onClick={savePreview}>
 								save
 							</button>{' '}
-							{urlPreview && <a href={urlPreview} target="_blank" rel="noopener noreferrer" title="Original" aria-label="Original">🔍</a>}
+							{imagePreview?.author && <><a href={imagePreview.urlPreview} target="_blank" rel="noopener noreferrer">Source</a> from <a href={imagePreview.urlAuthor} target="_blank" rel="noopener noreferrer">{imagePreview.author}</a> on <a href={imagePreview.urlSite} target="_blank" rel="noopener noreferrer">Unsplash</a></>}
+							{imagePreview && !imagePreview.author && <a href={imagePreview.urlPreview} target="_blank" rel="noopener noreferrer">🔍</a>}
 						</figcaption>
 						<div id="preview-container"></div>
 					</figure>
@@ -504,11 +514,10 @@ function App() {
 						</li>
 					</ul>
 					<p>
-						Randomized preview images sourced from a{' '}
-						<a href="https://www.flickr.com/photos/britishlibrary/albums/72157641858423503" target="_blank" rel="noopener noreferrer">
-							British Library collection
-						</a>{' '}
-						of public domain works.
+						Randomized preview images sourced from{' '}
+						<a href="https://unsplash.com/?utm_source=ordered-dither-maker&utm_medium=referral&utm_campaign=api-credit" target="_blank" rel="noopener noreferrer">
+							Unsplash
+						</a>.
 					</p>
 					<nav>
 						<button type="button" onClick={closeAbout}>close</button>

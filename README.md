@@ -16,4 +16,4 @@ Tips:
 - Drag the bar between the output and preview sections to resize
 - Use <kbd>ArrowLeft</kbd> and <kbd>ArrowRight</kbd> to change the current layer while drawing
 
-Randomized preview images sourced from a [British Library collection](https://www.flickr.com/photos/britishlibrary/albums/72157641858423503) of public domain works.
+Randomized preview images sourced from a [Unsplash](https://unsplash.com/?utm_source=ordered-dither-maker&utm_medium=referral&utm_campaign=api-credit) of public domain works.
