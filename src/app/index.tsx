@@ -1,7 +1,6 @@
 import 'canvas-toBlob';
 import gcd from 'compute-gcd';
 import { saveAs } from 'file-saver';
-import Flickr from 'flickr-sdk';
 import { getPixels } from 'just-give-me-the-pixels';
 import 'preact';
 import { render } from 'preact';
@@ -9,6 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useState 
 import { JSXInternal } from 'preact/src/jsx';
 import pkg from '../../package.json';
 import { fragment } from './fragment';
+import { getSampleImage } from './getSampleImage';
 import Gl, { Shader, Texture } from './gl';
 import { Grid } from './Grid';
 import sampleImage from './img/506px-1665_Girl_with_a_Pearl_Earring.jpg';
@@ -23,11 +23,8 @@ import { Range } from './Range';
 import { useCheckbox, useInt } from './utils';
 import { vertex } from './vertex';
 
-const FLICKR_API_KEY = '306bf363cfbce3604dbbf827bd5f7398';
 const PX_WARN = 512;
 const PX_IMMEDIATE = 1024;
-
-const flickr = new Flickr(FLICKR_API_KEY);
 
 const outputCanvas = document.createElement('canvas');
 const outputCtx = outputCanvas.getContext('2d') as CanvasRenderingContext2D;
@@ -150,32 +147,11 @@ function App() {
 		setUrlPreview('');
 		setLoading(true);
 		try {
-			const {
-				body: {
-					photoset: { count_photos },
-				},
-			} = await flickr.photosets.getInfo({
-				photoset_id: '72157641858423503',
-				user_id: '12403504@N02',
-			});
-			const {
-				body: {
-					photoset: {
-						photo: [{ id }],
-					},
-				},
-			} = await flickr.photosets.getPhotos({
-				photoset_id: '72157641858423503',
-				user_id: '12403504@N02',
-				per_page: 1,
-				page: Math.floor(Math.random() * count_photos),
-				media: 'photos',
-			});
-			const { body } = await flickr.photos.getSizes({ photo_id: id });
-			setSrcPreview(body.sizes.size.filter((i, idx) => idx === 0 || i.width < previewCanvas.parentElement?.clientWidth).pop().source);
+			const image = await getSampleImage(previewCanvas.parentElement?.clientWidth ?? 0);
+			setSrcPreview(image.urlSrc);
 			setBrightness(1);
 			setContrast(2);
-			setUrlPreview(`https://flickr.com/photos/britishlibrary/${id}`);
+			setUrlPreview(image.urlPreview);
 		} catch (e) {
 			console.error(e);
 			window.alert('Failed to load random image; see console for details');
