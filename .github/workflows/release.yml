@@ -4,7 +4,19 @@ on:
   release:
     types: [published]
 
+env:
+  DISCORD_USERNAME: ${{ github.repository }}
+  DISCORD_AVATAR: https://raw.githubusercontent.com/${{ github.repository }}/main/src/icon.png
+
 jobs:
+  notify-start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_EMBEDS: '[{ "color": 16426275, "title": "deploying...", "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }]'
+
   release:
     runs-on: ubuntu-latest
     steps:
@@ -19,3 +31,23 @@ jobs:
           ITCH_USER: seansleblanc
           PACKAGE: docs
           VERSION: ${{ steps.package-version.outputs.current-version }}
+
+  notify-success:
+    if: ${{ success() }}
+    needs: [release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_EMBEDS: '[{ "color": 2357925, "title": "deployed", "url": "https://seans.site" }]'
+
+  notify-failure:
+    if: ${{ failure() }}
+    needs: [release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Ilshidur/action-discord@0.4.0
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_EMBEDS: '[{ "color": 16393080, "title": "failed", "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }]'
